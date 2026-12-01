@@ -1,11 +1,24 @@
 using CheckersBase;
 using CheckersRules;
 using Xunit;
+using Matrix;
+using CheckersBase.BrainBase;
 
 namespace Checkers.Core.Tests;
 
 public sealed class RulesTests
 {
+    [Fact]
+    public void BuiltInAssemblyContainsNineDemonstrationAgents()
+    {
+        var agents = typeof(AgentSmith).Assembly.GetTypes()
+            .Where(type => !type.IsAbstract && typeof(BrainBase).IsAssignableFrom(type))
+            .Where(type => type.GetCustomAttributes(typeof(BrainInfoAttribute), false).Length > 0)
+            .ToArray();
+
+        Assert.Equal(9, agents.Length);
+    }
+
     [Fact]
     public void StartingBoardContainsTwelvePiecesPerSide()
     {
@@ -13,6 +26,18 @@ public sealed class RulesTests
         var white = 0; var black = 0;
         for (var x = 0; x < 8; x++) for (var y = 0; y < 8; y++) { if (board.IsWhite(x, y)) white++; if (board.IsBlack(x, y)) black++; }
         Assert.Equal(12, white); Assert.Equal(12, black);
+    }
+
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(7, 7, true)]
+    [InlineData(-1, 0, false)]
+    [InlineData(0, -1, false)]
+    [InlineData(8, 0, false)]
+    [InlineData(0, 8, false)]
+    public void BoardCoordinateValidationRejectsCoordinatesOutsideBoard(int x, int y, bool expected)
+    {
+        Assert.Equal(expected, Board.IsInside(x, y));
     }
 
     [Fact]

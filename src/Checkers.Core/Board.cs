@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System;
@@ -22,7 +22,7 @@ namespace CheckersBase
                 for (int y = 0; y < BOARD_SIZE; y++)
                 {
                     int dx = (y + 1) % 2;
-                    
+
                     if((x + dx) % 2 == 0)
                     {
                         if (y < 3)
@@ -38,6 +38,15 @@ namespace CheckersBase
             return ret;
         }
 
+        /// <summary>
+        /// Проверяет, находится ли координата внутри игрового поля.
+        /// Координаты допустимы от 0 до BOARD_SIZE - 1 включительно.
+        /// </summary>
+        public static bool IsInside(int x, int y)
+        {
+            return x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE;
+        }
+
         public IPiece this[int x,int y]
         {
             get { return pieces[x, y]; }
@@ -49,7 +58,7 @@ namespace CheckersBase
         /// </summary>
         public bool IsBlack(int X, int Y)
         {
-            return (pieces[X, Y].Type & PieceTypes.Black) != PieceTypes.None; 
+            return (pieces[X, Y].Type & PieceTypes.Black) != PieceTypes.None;
         }
 
         /// <summary>
@@ -57,7 +66,7 @@ namespace CheckersBase
         /// </summary>
         public bool IsWhite(int X, int Y)
         {
-            return (pieces[X, Y].Type & PieceTypes.White) != PieceTypes.None; 
+            return (pieces[X, Y].Type & PieceTypes.White) != PieceTypes.None;
         }
 
         /// <summary>
@@ -65,7 +74,7 @@ namespace CheckersBase
         /// </summary>
         public bool IsEmpty(int X, int Y)
         {
-            return pieces[X, Y].Type == PieceTypes.None; 
+            return pieces[X, Y].Type == PieceTypes.None;
         }
 
         /// <summary>

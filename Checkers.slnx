@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="src/Checkers.Core/Checkers.Core.csproj" />
   <Project Path="src/Checkers.AI/Checkers.AI.csproj" />
+  <Project Path="src/Checkers.AgentHost/Checkers.AgentHost.csproj" />
   <Project Path="src/Checkers.App/Checkers.App.csproj" />
   <Project Path="tests/Checkers.Core.Tests/Checkers.Core.Tests.csproj" />
 </Solution>

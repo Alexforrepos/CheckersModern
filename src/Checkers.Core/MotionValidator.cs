@@ -1,4 +1,4 @@
-using CheckersBase;
+﻿using CheckersBase;
 using System;
 using System.Collections.Generic;
 using System.Linq;

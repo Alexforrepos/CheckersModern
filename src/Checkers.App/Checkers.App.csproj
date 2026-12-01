@@ -1,5 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><LangVersion>14.0</LangVersion><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault></PropertyGroup>
   <ItemGroup><PackageReference Include="Avalonia" Version="11.3.10"/><PackageReference Include="Avalonia.Desktop" Version="11.3.10"/><PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.10"/><PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.10"/><PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3"/></ItemGroup>
-  <ItemGroup><ProjectReference Include="../Checkers.Core/Checkers.Core.csproj"/><ProjectReference Include="../Checkers.AI/Checkers.AI.csproj"/></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Checkers.Core/Checkers.Core.csproj"/><ProjectReference Include="../Checkers.AI/Checkers.AI.csproj"/>
+    <ProjectReference Include="../Checkers.AgentHost/Checkers.AgentHost.csproj" ReferenceOutputAssembly="false" /></ItemGroup>
+  <Target Name="CopyAgentHostFiles" AfterTargets="Build">
+    <ItemGroup>
+      <AgentHostFiles Include="../Checkers.AgentHost/bin/$(Configuration)/net10.0/*" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)AgentHost" />
+    <Copy SourceFiles="@(AgentHostFiles)" DestinationFolder="$(OutDir)AgentHost" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyAgentHostFilesToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <AgentHostPublishFiles Include="../Checkers.AgentHost/bin/$(Configuration)/net10.0/*" />
+    </ItemGroup>
+    <MakeDir Directories="$(PublishDir)AgentHost" />
+    <Copy SourceFiles="@(AgentHostPublishFiles)" DestinationFolder="$(PublishDir)AgentHost" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

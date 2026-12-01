@@ -1,58 +1,119 @@
-# Checkers Modern
+# Русские шашки — Checkers Modern
 
-Modern cross-platform rewrite of the legacy Russian draughts teaching project.
+Кроссплатформенное приложение для игры в русские шашки, соревнований между ИИ-агентами и изучения того, как устроен игровой искусственный интеллект.
 
-## Technology
+## Технологии
 
-- C# 14 / .NET 10
-- Avalonia UI 11 — Windows, Linux and macOS
-- xUnit regression tests
-- Original Russian draughts rules engine
-- Agent Smith AI (minimax with alpha-beta pruning)
+- C# 14 и .NET 10.
+- Avalonia UI 11 — Windows, Linux и macOS.
+- xUnit — автоматические тесты.
+- Исходный движок правил русских шашек и алгоритм поиска ходов с минимаксом и альфа-бета-отсечением.
 
-## Solution layout
+## Состав решения
 
-- `src/Checkers.Core` — board, pieces, move model, rule validation and game rules.
-- `src/Checkers.AI` — Agent Smith search/evaluation engine and AI metadata contracts.
-- `src/Checkers.App` — Avalonia desktop application.
-- `tests/Checkers.Core.Tests` — regression tests for initial setup, legal moves and captures.
+- Checkers.Core — игровая доска, шашки, ходы, правила и общий игровой сервис GameSession.
+- Checkers.AI — встроенные агенты и механизм проведения турниров.
+- Checkers.App — графическое приложение, библиотека агентов, загрузка DLL, история, статистика, настройки и учебные окна.
+- Checkers.Core.Tests — тесты правил, координат, игровой сессии, турниров и загрузки пользовательских DLL.
+- examples/MyFirstAgent — готовый учебный пример пользовательского агента.
 
-## Requirements
+## Что уже реализовано
 
-Install the .NET 10 SDK.
+- Человек против ИИ, человек против человека и ИИ против ИИ.
+- Выбор отдельного агента для белых и чёрных.
+- Девять встроенных демонстрационных агентов: Агент Смит, Агент Браун, Агент Джонс, Агент Джексон, Агент Эш, Агент Грей, Нео, Морфеус и Тринити.
+- Квадратная доска, которая сохраняет пропорции при изменении размера окна.
+- Подсветка выбранной шашки и допустимых клеток.
+- Круговой турнир с переменой цветов, настройкой числа партий и параллельности, подсчётом очков и экспортом результатов.
+- Подключение пользовательских DLL с агентами и восстановление подключённых библиотек при следующем запуске.
+- Сохранение завершённых партий в пользовательской папке и просмотр истории ходов.
+- Статистика встроенных и пользовательских ИИ: победы, поражения, ничьи и процент побед.
+- Настройки оформления доски и ограничений партии с сохранением между запусками.
+- Первый интерактивный урок по минимаксу и альфа-бета-отсечению. Все объяснения для пользователя написаны по-русски и рассчитаны на новичка.
 
-## Build and test
+## Требования и запуск из исходного кода
 
-```bash
-dotnet restore Checkers.slnx
-dotnet build Checkers.slnx -c Release
-dotnet test Checkers.slnx -c Release
-```
+Для разработки и сборки из исходного кода установите .NET 10 SDK. В корне репозитория выполните:
 
-## Run
+    dotnet restore Checkers.slnx
+    dotnet build Checkers.slnx -c Release
+    dotnet test Checkers.slnx -c Release
 
-```bash
-dotnet run --project src/Checkers.App
-```
+Запуск из исходного кода:
 
-## Publish
+    dotnet run --project src/Checkers.App
 
-Examples for self-contained builds:
+## Запуск готового релизного архива
 
-```bash
-dotnet publish src/Checkers.App -c Release -r win-x64 --self-contained true
-dotnet publish src/Checkers.App -c Release -r linux-x64 --self-contained true
-dotnet publish src/Checkers.App -c Release -r osx-arm64 --self-contained true
-```
+Готовые архивы в `artifacts/release` собраны как framework-dependent приложения: для запуска нужен установленный .NET 10 Runtime подходящей архитектуры. SDK для запуска готового приложения не требуется. На Windows можно установить .NET 10 Desktop Runtime; на Linux и macOS достаточно .NET 10 Runtime.
 
-Choose the runtime identifier matching the target architecture (for example `osx-x64` for Intel macOS).
+Распакуйте архив для своей системы и запустите приложение из папки `CheckersModern`:
 
-## Current scope
+- Windows: `Checkers.App.exe`
+- Linux: `./Checkers.App`
+- macOS: `./Checkers.App`
 
-The first migration stage preserves the rules engine and Agent Smith AI, replaces the WPF-only desktop shell with Avalonia, and adds cross-platform CI plus core regression tests.
+Для Linux и macOS при необходимости выдайте файлу `Checkers.App` право на выполнение.
 
-The current UI supports local two-player games and play against Agent Smith. The legacy project's tournament management, rating/history screens, external AI assembly discovery and configurable match controls are not yet migrated.
+## Создание пользовательского ИИ-агента
 
-## Continuous integration
+Создайте библиотеку классов под .NET 10 и добавьте ссылку на Checkers.Core. Агент должен наследоваться от BrainBase и реализовать метод FindMotion.
 
-GitHub Actions builds and tests the solution on Ubuntu, Windows and macOS for pushes and pull requests.
+    using CheckersBase;
+    using CheckersBase.BrainBase;
+    using CheckersRules;
+
+    [BrainInfo(BrainName = "Мой первый агент", Student = "Ваше имя")]
+    public sealed class MyFirstAgent : BrainBase
+    {
+        public override Motion? FindMotion(Board board, bool isWhite)
+        {
+            // Получаем все ходы, которые разрешены правилами для выбранного цвета.
+            var moves = Rules.FindValidMotions(board, isWhite).GetAllMotions();
+
+            // Если ходов нет, сообщаем приложению, что агент не смог выбрать ход.
+            if (moves.Count == 0)
+                return null;
+
+            // Возвращаем первый допустимый ход. Здесь можно реализовать собственную стратегию.
+            return moves[0];
+        }
+    }
+
+Соберите проект и в приложении нажмите «Подключить ИИ из DLL». Выберите собранную библиотеку. Найденные агенты появятся в списках игроков и в библиотеке ИИ.
+
+**Важно:** DLL выполняется с правами текущего пользователя. Загрузка через AssemblyLoadContext изолирует зависимости, но не является защитной песочницей. Подключайте только библиотеки из источников, которым доверяете.
+
+## Турниры
+
+В разделе «Турнир» выберите минимум двух агентов. Для каждой пары участников создаются партии с чередованием цветов. Очки начисляются так:
+
+- победа — 1 очко;
+- ничья — 0,5 очка каждому;
+- поражение — 0 очков.
+
+При равенстве очков выше располагается участник с большим числом побед; при полном равенстве используется сортировка по названию. Для защиты от бесконечной партии действуют предел ходов и правило ничьей после серии ходов без взятий.
+
+## История партий
+
+Завершённые партии сохраняются в JSON-файл в пользовательской папке приложения CheckersModern. В окне истории можно открыть партию и посмотреть последовательность ходов.
+
+## Учебные материалы
+
+Схема устройства приложения находится в docs/ARCHITECTURE.md. Правила подготовки объяснений и интерактивных уроков находятся в docs/EDUCATIONAL_STANDARD.md. План следующих этапов — в docs/ROADMAP.md.
+
+В учебном режиме сначала объясняется идея простыми словами и на бытовом примере, затем вводится техническое название и только после этого разбирается код. Необъяснённые английские термины и формулы без расшифровки не допускаются.
+
+## Публикация
+
+Перед публикацией нужно выполнить тестирование на Windows, Linux и macOS, проверить подключение DLL, игровые сценарии и турнир. Репозиторий не следует делать публичным до завершения этой проверки.
+
+Примеры публикации:
+
+    dotnet publish src/Checkers.App -c Release -r win-x64 --self-contained true
+    dotnet publish src/Checkers.App -c Release -r linux-x64 --self-contained true
+    dotnet publish src/Checkers.App -c Release -r osx-arm64 --self-contained true
+
+## Старый проект
+
+Исходный WPF-проект сохранён отдельно в соседней папке Checkers. Новый проект заменяет Windows-only интерфейс на кроссплатформенный, постепенно переносит функции старого приложения и расширяет их учебными материалами.
