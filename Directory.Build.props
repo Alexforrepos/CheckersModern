@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Git repository uses SHA-256 object IDs; the current GitHub SourceLink task expects SHA-1. -->
+    <SuppressImplicitGitSourceLink>true</SuppressImplicitGitSourceLink>
+  </PropertyGroup>
+</Project>
