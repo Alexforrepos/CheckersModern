@@ -43,5 +43,3 @@ public sealed class TournamentTests
             TournamentRunner.RunRoundRobinAsync([participant], 2, 1));
     }
 }
-
-[executed on device: AlexMachine (96868d23-4684-4f1a-9775-43a1789925b4)]
